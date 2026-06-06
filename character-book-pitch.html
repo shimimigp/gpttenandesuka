@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>キャラクター設定資料集プロジェクト</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sun: #FFD93D;
+    --tangerine: #FF9838;
+    --peach: #FFB347;
+    --coral: #FF6B6B;
+    --cream: #FFF8E7;
+    --soft-white: #FFFDF5;
+    --mint: #A8E6CF;
+    --sky: #A8D8EA;
+    --lavender: #C9B8E8;
+    --text-main: #3D2B1F;
+    --text-sub: #7A5C47;
+
+    /* per-slide theme (overridden by JS) */
+    --slide-bg: #FFFDF5;
+    --slide-accent: #FF9838;
+    --slide-accent2: #FFD93D;
+    --slide-border: rgba(255,152,56,0.35);
+    --slide-chip-bg: rgba(255,217,61,0.2);
+    --slide-dot: #FF9838;
+    --slide-progress1: #FFD93D;
+    --slide-progress2: #FF9838;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body { height: 100%; }
+
+  body {
+    font-family: 'Zen Maru Gothic', sans-serif;
+    background: var(--cream);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+    padding: 12px 16px;
+    transition: background 0.7s ease;
+  }
+
+  .bg-blob {
+    position: fixed; border-radius: 50%;
+    filter: blur(80px); opacity: 0.22;
+    pointer-events: none; z-index: 0;
+    transition: background 0.7s ease;
+  }
+  .blob1 { width: 500px; height: 500px; background: var(--slide-accent2); top: -150px; left: -100px; }
+  .blob2 { width: 400px; height: 400px; background: var(--slide-accent);  bottom: -100px; right: -80px; }
+  .blob3 { width: 300px; height: 300px; background: var(--slide-accent2); top: 40%; left: 60%; }
+
+  .sparkle {
+    position: fixed; pointer-events: none; z-index: 0;
+    animation: floatSparkle 4s ease-in-out infinite;
+  }
+  .sparkle:nth-child(1) { top:10%; left:8%;   animation-delay:0s; }
+  .sparkle:nth-child(2) { top:20%; right:10%;  animation-delay:0.7s; }
+  .sparkle:nth-child(3) { top:70%; left:5%;   animation-delay:1.4s; }
+  .sparkle:nth-child(4) { bottom:15%; right:8%; animation-delay:2.1s; }
+  .sparkle:nth-child(5) { top:50%; left:50%;  animation-delay:0.3s; }
+  @keyframes floatSparkle {
+    0%,100% { transform: translateY(0) rotate(0deg); opacity:0.6; }
+    50%      { transform: translateY(-12px) rotate(15deg); opacity:1; }
+  }
+
+  .stage {
+    position: relative; z-index: 1;
+    width: min(780px, 95vw);
+    height: 100%; max-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 10px;
+  }
+
+  .progress-area {
+    width: 100%; display: flex; align-items: center;
+    gap: 12px; flex-shrink: 0;
+  }
+  .progress-track {
+    flex: 1; height: 8px;
+    background: rgba(255,217,61,0.2); border-radius: 99px; overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--slide-progress1), var(--slide-progress2));
+    border-radius: 99px;
+    transition: width 0.5s cubic-bezier(0.34,1.56,0.64,1), background 0.7s;
+  }
+  .page-label {
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13px;
+    color: var(--text-sub); white-space: nowrap;
+    background: white; padding: 4px 12px; border-radius: 99px;
+    border: 2px solid var(--slide-border);
+    transition: border-color 0.7s;
+  }
+
+  .slide-card {
+    width: 100%; flex: 1; min-height: 0;
+    background: var(--soft-white); border-radius: 28px; padding: 24px 40px;
+    box-shadow: 0 8px 40px rgba(92,61,46,0.12), 0 2px 8px rgba(92,61,46,0.06);
+    border: 2.5px solid var(--slide-border);
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    position: relative; overflow-y: auto;
+    transition: border-color 0.7s;
+  }
+  .slide-card::before {
+    content: ''; position: absolute; top:0; left:0; right:0; height:5px;
+    background: linear-gradient(90deg, var(--slide-progress1), var(--slide-accent), var(--slide-progress2));
+    border-radius: 28px 28px 0 0;
+    transition: background 0.7s;
+  }
+
+  /* AI notice banner */
+  .ai-notice {
+    width: 100%;
+    background: rgba(255,255,255,0.75);
+    border: 1.5px solid var(--slide-border);
+    border-radius: 14px;
+    padding: 8px 18px;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--text-sub);
+    animation: slideIn 0.5s 0.4s both;
+    flex-shrink: 0;
+    transition: border-color 0.7s;
+  }
+  .ai-notice .ai-icon { font-size: 16px; flex-shrink: 0; }
+
+  .slide-inner {
+    width: 100%; display: flex; flex-direction: column;
+    align-items: center; gap: 12px;
+    animation: slideIn 0.55s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  @keyframes slideIn {
+    from { opacity:0; transform:translateY(28px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+
+  .slide-tag {
+    font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 12px;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--slide-accent);
+    background: rgba(255,152,56,0.1);
+    padding: 5px 16px; border-radius: 99px;
+    border: 1.5px solid var(--slide-border);
+    transition: color 0.7s, border-color 0.7s;
+  }
+  .slide-illustration {
+    font-size: clamp(48px,8vh,72px); line-height: 1;
+    animation: floatIllust 3.5s ease-in-out infinite;
+    filter: drop-shadow(0 6px 12px rgba(255,152,56,0.2));
+  }
+  @keyframes floatIllust {
+    0%,100% { transform: translateY(0) rotate(-2deg); }
+    50%      { transform: translateY(-10px) rotate(2deg); }
+  }
+  .slide-title {
+    font-family: 'Nunito', sans-serif; font-weight: 900;
+    font-size: clamp(20px,3.5vw,30px); color: var(--text-main);
+    text-align: center; line-height: 1.3;
+    animation: slideIn 0.55s 0.1s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .slide-sub {
+    font-size: clamp(13px,1.8vw,15px); color: var(--text-sub);
+    text-align: center; line-height: 1.9; max-width: 520px;
+    animation: slideIn 0.55s 0.2s cubic-bezier(0.22,1,0.36,1) both;
+  }
+
+  .chip-row {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+    animation: slideIn 0.55s 0.25s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .chip {
+    font-family: 'Nunito', sans-serif; font-weight: 700; font-size: 14px;
+    padding: 8px 20px; border-radius: 99px;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .chip-yellow  { background:rgba(255,217,61,0.25);  color:#7A5200; border:1.5px solid rgba(255,217,61,0.6); }
+  .chip-orange  { background:rgba(255,152,56,0.18);  color:#8A3D00; border:1.5px solid rgba(255,152,56,0.4); }
+  .chip-coral   { background:rgba(255,107,107,0.15); color:#8A2020; border:1.5px solid rgba(255,107,107,0.35); }
+  .chip-mint    { background:rgba(168,230,207,0.3);  color:#1A6645; border:1.5px solid rgba(168,230,207,0.6); }
+  .chip-sky     { background:rgba(168,216,234,0.3);  color:#1A4D6A; border:1.5px solid rgba(168,216,234,0.6); }
+  .chip-lavender{ background:rgba(201,184,232,0.3);  color:#4A2D8A; border:1.5px solid rgba(201,184,232,0.6); }
+
+  .feature-grid {
+    display: grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr));
+    gap: 12px; width: 100%;
+    animation: slideIn 0.55s 0.25s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .feature-card {
+    background: var(--cream); border-radius: 18px; padding: 14px 12px;
+    text-align: center; border: 2px solid var(--slide-border);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    transition: border-color 0.7s;
+  }
+  .feature-card .icon { font-size: 28px; animation: floatIllust 3s ease-in-out infinite; }
+  .feature-card .label { font-family:'Nunito',sans-serif; font-weight:800; font-size:13px; color:var(--text-main); }
+  .feature-card .desc  { font-size:11px; color:var(--text-sub); line-height:1.6; }
+
+  .timeline {
+    width: 100%; display: flex; flex-direction: column; gap: 8px;
+    animation: slideIn 0.55s 0.25s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .timeline-item {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: var(--cream); border-radius: 14px; padding: 11px 16px;
+    border: 1.5px solid var(--slide-border);
+    transition: border-color 0.7s;
+  }
+  .timeline-dot {
+    width: 34px; height: 34px; border-radius: 50%; flex-shrink: 0;
+    background: linear-gradient(135deg, var(--slide-progress1), var(--slide-accent));
+    display: flex; align-items: center; justify-content: center;
+    font-family:'Nunito',sans-serif; font-weight:900; font-size:13px; color:white;
+    box-shadow: 0 3px 10px rgba(255,152,56,0.3);
+    transition: background 0.7s;
+  }
+  .timeline-text strong { font-family:'Nunito',sans-serif; font-weight:800; font-size:14px; color:var(--text-main); display:block; margin-bottom:2px; }
+  .timeline-text span   { font-size:12px; color:var(--text-sub); line-height:1.6; }
+
+  /* role cards */
+  .role-grid {
+    display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; width: 100%;
+    animation: slideIn 0.55s 0.25s cubic-bezier(0.22,1,0.36,1) both;
+  }
+  .role-card {
+    background: var(--cream); border-radius: 18px; padding: 14px 12px;
+    text-align: center; border: 2px solid var(--slide-border);
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+    transition: border-color 0.7s;
+  }
+  .role-card .r-icon { font-size: 30px; }
+  .role-card .r-name { font-family:'Nunito',sans-serif; font-weight:900; font-size:13px; color:var(--text-main); }
+  .role-card .r-badge {
+    font-size:10px; padding:3px 10px; border-radius:99px;
+    font-family:'Nunito',sans-serif; font-weight:700;
+  }
+  .badge-heavy { background:rgba(255,107,107,0.18); color:#8A2020; border:1px solid rgba(255,107,107,0.35); }
+  .badge-mid   { background:rgba(255,152,56,0.18);  color:#8A3D00; border:1px solid rgba(255,152,56,0.4); }
+  .badge-light { background:rgba(168,230,207,0.3);  color:#1A6645; border:1px solid rgba(168,230,207,0.6); }
+  .role-card .r-desc { font-size:11px; color:var(--text-sub); line-height:1.5; }
+
+  .callout {
+    background: linear-gradient(135deg, rgba(255,217,61,0.2), rgba(255,152,56,0.15));
+    border-radius: 18px; padding: 16px 24px;
+    border-left: 5px solid var(--slide-accent);
+    text-align: center;
+    animation: slideIn 0.55s 0.3s cubic-bezier(0.22,1,0.36,1) both;
+    transition: border-color 0.7s;
+  }
+  .callout p {
+    font-family:'Nunito',sans-serif; font-weight:800;
+    font-size: clamp(14px,2.2vw,20px); color:var(--text-main); line-height:1.6;
+  }
+
+  /* Nav */
+  .nav-area {
+    display:flex; align-items:center; gap:12px;
+    width:100%; justify-content:center; flex-shrink:0;
+  }
+  .nav-btn {
+    font-family:'Nunito',sans-serif; font-weight:800; font-size:16px;
+    padding: 10px 28px; border-radius:99px; border:none; cursor:pointer;
+    display:flex; align-items:center; gap:8px;
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative; overflow: hidden;
+  }
+  .btn-prev {
+    background:white; color:var(--text-sub);
+    border: 2.5px solid rgba(92,61,46,0.15);
+    box-shadow: 0 2px 8px rgba(92,61,46,0.08);
+  }
+  .btn-prev:hover { box-shadow:0 4px 16px rgba(92,61,46,0.14); transform:translateX(-3px); }
+  .btn-next {
+    background: linear-gradient(135deg, var(--slide-progress1), var(--slide-accent));
+    color:white;
+    box-shadow: 0 4px 20px rgba(255,152,56,0.4);
+    transition: transform 0.15s, box-shadow 0.15s, background 0.7s;
+  }
+  .btn-next:hover { box-shadow:0 6px 28px rgba(255,152,56,0.55); transform:translateX(3px); }
+  .btn-disabled { opacity:0.35; pointer-events:none; }
+
+  /* ripple */
+  .ripple {
+    position:absolute; border-radius:50%;
+    background:rgba(255,255,255,0.45);
+    transform:scale(0); animation:rippleAnim 0.55s ease-out forwards;
+    pointer-events:none;
+  }
+  @keyframes rippleAnim {
+    to { transform:scale(4); opacity:0; }
+  }
+
+  /* bounce anim on next */
+  @keyframes btnBounce {
+    0%   { transform:scale(1); }
+    30%  { transform:scale(0.88); }
+    60%  { transform:scale(1.1); }
+    80%  { transform:scale(0.97); }
+    100% { transform:scale(1); }
+  }
+  .btn-bounce { animation: btnBounce 0.4s cubic-bezier(0.22,1,0.36,1); }
+
+  /* confetti burst */
+  .confetti-piece {
+    position:fixed; pointer-events:none; z-index:999;
+    width:8px; height:8px; border-radius:2px;
+    animation: confettiFall 0.8s ease-out forwards;
+  }
+  @keyframes confettiFall {
+    0%   { transform:translate(0,0) rotate(0deg) scale(1); opacity:1; }
+    100% { transform:translate(var(--cx),var(--cy)) rotate(var(--cr)) scale(0.3); opacity:0; }
+  }
+
+  .dot-row { display:flex; gap:7px; }
+  .dot {
+    width:8px; height:8px; border-radius:50%;
+    background:rgba(255,152,56,0.25); transition:all 0.35s;
+  }
+  .dot.active { background:var(--slide-dot); width:24px; border-radius:99px; transition:background 0.7s, width 0.35s; }
+
+  .two-col { display:grid; grid-template-columns:1fr 1fr; gap:16px; width:100%; animation:slideIn 0.55s 0.25s cubic-bezier(0.22,1,0.36,1) both; }
+  .col-card { background:var(--cream); border-radius:18px; padding:14px 16px; border:1.5px solid var(--slide-border); display:flex; flex-direction:column; gap:8px; transition:border-color 0.7s; }
+  .col-card .col-icon { font-size:36px; }
+  .col-card .col-title { font-family:'Nunito',sans-serif; font-weight:800; font-size:15px; color:var(--text-main); }
+  .col-card .col-list { list-style:none; display:flex; flex-direction:column; gap:5px; }
+  .col-card .col-list li { font-size:12px; color:var(--text-sub); padding-left:16px; position:relative; line-height:1.6; }
+  .col-card .col-list li::before { content:'✦'; position:absolute; left:0; color:var(--slide-accent); font-size:9px; top:3px; transition:color 0.7s; }
+
+  @media (max-width:540px) {
+    .slide-card { padding:20px 18px; }
+    .two-col, .role-grid { grid-template-columns:1fr; }
+    .feature-grid { grid-template-columns:1fr 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-blob blob1"></div>
+<div class="bg-blob blob2"></div>
+<div class="bg-blob blob3"></div>
+<div class="sparkle">✨</div>
+<div class="sparkle">⭐</div>
+<div class="sparkle">🌟</div>
+<div class="sparkle">✦</div>
+<div class="sparkle">💫</div>
+
+<div class="stage">
+  <div class="progress-area">
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="page-label" id="pageLabel">1 / 10</div>
+  </div>
+
+  <div class="slide-card" id="slideCard">
+    <div class="slide-inner" id="slideInner"></div>
+  </div>
+
+  <div id="aiNotice" class="ai-notice" style="display:none;">
+    <span class="ai-icon">🤖</span>
+    <span>このスライドは AI（Claude）が作成したものです。内容は企画のたたき台であり、実際の詳細はメンバー間で相談して決めてください。</span>
+  </div>
+
+  <div class="nav-area">
+    <button class="nav-btn btn-prev" id="btnPrev" onclick="prevSlide()">← もどる</button>
+    <div class="dot-row" id="dotRow"></div>
+    <button class="nav-btn btn-next" id="btnNext" onclick="nextSlide()">つぎへ →</button>
+  </div>
+</div>
+
+<script>
+// ── Per-slide colour themes ──────────────────────────────────────────────────
+const themes = [
+  // 0 表紙 — warm yellow
+  { bg:'#FFF8E7', a1:'#FF9838', a2:'#FFD93D', b:'rgba(255,152,56,0.35)', p1:'#FFD93D', p2:'#FF9838' },
+  // 1 きっかけ — sky blue
+  { bg:'#F0F9FF', a1:'#4DA6D9', a2:'#89CFF0', b:'rgba(77,166,217,0.35)', p1:'#89CFF0', p2:'#4DA6D9' },
+  // 2 やりたいこと — mint green
+  { bg:'#F0FBF5', a1:'#3BAA72', a2:'#A8E6CF', b:'rgba(59,170,114,0.35)', p1:'#A8E6CF', p2:'#3BAA72' },
+  // 3 内容 — peach coral
+  { bg:'#FFF5F5', a1:'#E05A5A', a2:'#FFB3B3', b:'rgba(224,90,90,0.35)', p1:'#FFB3B3', p2:'#E05A5A' },
+  // 4 完成イメージ — lavender
+  { bg:'#F8F4FF', a1:'#8B5CF6', a2:'#C9B8E8', b:'rgba(139,92,246,0.35)', p1:'#C9B8E8', p2:'#8B5CF6' },
+  // 5 メリット — orange warm
+  { bg:'#FFF7F0', a1:'#FF7043', a2:'#FFCCBC', b:'rgba(255,112,67,0.35)', p1:'#FFCCBC', p2:'#FF7043' },
+  // 6 参加 (roles) — rose pink
+  { bg:'#FFF0F5', a1:'#D95F8A', a2:'#FFADD2', b:'rgba(217,95,138,0.35)', p1:'#FFADD2', p2:'#D95F8A' },
+  // 7 進め方 — teal
+  { bg:'#F0FAFA', a1:'#2A9D8F', a2:'#8ECFC9', b:'rgba(42,157,143,0.35)', p1:'#8ECFC9', p2:'#2A9D8F' },
+  // 8 スケジュール — amber
+  { bg:'#FFFBF0', a1:'#D4860A', a2:'#FFD080', b:'rgba(212,134,10,0.35)', p1:'#FFD080', p2:'#D4860A' },
+  // 9 さいごに — back to warm yellow + shimmer
+  { bg:'#FFF8E7', a1:'#FF9838', a2:'#FFD93D', b:'rgba(255,152,56,0.35)', p1:'#FFD93D', p2:'#FF9838' },
+];
+
+const slides = [
+  {
+    tag: "はじめに",
+    illust: "📖",
+    title: "みんなのキャラクターを\nちゃんと形に残そう！",
+    sub: "ねえ、聞いてほしいんだけど——\n自分たちのキャラクターを、\n手元に残せる「公式ブック」にしてみない？📖✨",
+    extra: "chips",
+    chips: [
+      { text: "実物の本として残したい", color: "chip-yellow", icon: "📚" },
+      { text: "読み返して楽しめる！", color: "chip-orange", icon: "😊" },
+      { text: "みんなで作ろう", color: "chip-mint", icon: "🌈" },
+    ],
+    notice: true,
+  },
+  {
+    tag: "きっかけ",
+    illust: "💡",
+    title: "そもそも、どこから\nこの話が生まれたの？",
+    sub: "実は、自分たち向けのキャラクター紹介資料はすでにあるんだよね。\nでも、それってあくまで内輪向けのもの。\n「公式として見れる、ちゃんとした版」がほしい！",
+    extra: "callout",
+    calloutText: "内輪資料はある。\nでも、誰でも見れる「公式版」を\nちゃんと作りたい！\nそして、手元に本として置いておきたい📖",
+  },
+  {
+    tag: "やりたいこと",
+    illust: "📚",
+    title: "キャラクター設定資料集を\n作ろうというアイデア",
+    sub: "ゲームや漫画にある「設定資料集」みたいなもの。\n自分たちの世界をぜんぶ詰め込んだ、\n手元に置いておける「公式ブック」を作りたい！",
+    extra: "callout",
+    calloutText: "公開の予定が決まってるわけじゃないけど、\nいつか公開するってなっても使えるくらいの\nクオリティを目指したい✨",
+  },
+  {
+    tag: "どんな内容が入るの？",
+    illust: "🗂️",
+    title: "こんなページを\n入れたいと思ってる！",
+    sub: "設定だけじゃなくて、実際に作ったものも全部詰め込む予定！",
+    extra: "features",
+    features: [
+      { icon: "👤", label: "キャラ紹介", desc: "プロフィール・性格・口癖など" },
+      { icon: "🌐", label: "世界観・設定", desc: "舞台・ルール・時代背景" },
+      { icon: "📓", label: "漫画・小説", desc: "実際に作った物語作品を収録" },
+      { icon: "🪆", label: "小物紹介", desc: "キャラにまつわる小物・グッズ" },
+    ],
+  },
+  {
+    tag: "完成イメージ",
+    illust: "🎠",
+    title: "どんな本になるの？",
+    sub: "設定資料集 × 同人誌 × ファンブック……\nそんな雰囲気の、手元に置きたくなる一冊！",
+    extra: "chips",
+    chips: [
+      { text: "実物の本として残る", color: "chip-yellow", icon: "📖" },
+      { text: "読み返して楽しい", color: "chip-orange", icon: "😊" },
+      { text: "もし公開するときも使える", color: "chip-sky", icon: "💻" },
+      { text: "大切な思い出になる", color: "chip-lavender", icon: "🎁" },
+    ],
+  },
+  {
+    tag: "なんでいいの？",
+    illust: "🌟",
+    title: "設定資料集があると\nこんないいことがある！",
+    extra: "timeline",
+    timeline: [
+      { num: "1", title: "思い出として手元に残る",   desc: "データだけじゃなく、実物の本として形に残せる📚 ずっと大切にできる" },
+      { num: "2", title: "読み返して純粋に楽しい",   desc: "漫画・小説・小物紹介まで入るから、読み物としても面白い！" },
+      { num: "3", title: "公式として見れるものができる", desc: "内輪資料とは別に「ちゃんとした版」が完成。もし公開するなら使える！" },
+      { num: "4", title: "創作の幅が広がる",         desc: "世界観が整理されると、新しいストーリーや設定も生まれやすくなる✨" },
+    ],
+  },
+  {
+    tag: "参加スタイル",
+    illust: "🤝",
+    title: "忙しさに合わせて\n参加スタイルを選べる！",
+    sub: "全員が同じ量やる必要はないよ。\n自分のペースで、できることをやってくれるとうれしい🌈",
+    extra: "roles",
+    roles: [
+      { icon:"🎨", name:"がっつり参加", badge:"badge-heavy", badgeText:"絵・文・デザイン", desc:"イラストや漫画・小説など制作に深く関わりたい人向け" },
+      { icon:"📋", name:"コーナー担当",  badge:"badge-mid",   badgeText:"企画・まとめ",    desc:"特定のページや企画コーナーを担当して進めてくれる人向け" },
+      { icon:"🌱", name:"ゆっくり参加",  badge:"badge-light", badgeText:"監修・確認",      desc:"自分のキャラの監修や、気が向いたときにコメントするだけでもOK！" },
+    ],
+  },
+  {
+    tag: "進め方",
+    illust: "🗺️",
+    title: "どうやって\n作っていくの？",
+    sub: "無理なく、楽しみながら作っていきたいね。\nだいたいこんなステップで考えてる！",
+    extra: "timeline",
+    timeline: [
+      { num: "①", title: "まず話し合い",   desc: "どんなキャラを入れるか、どんな構成にするかアイデア出し" },
+      { num: "②", title: "テンプレート作り", desc: "書きやすいフォーマットを一緒に考える" },
+      { num: "③", title: "各自で書いてみる", desc: "担当キャラの設定をそれぞれ埋めていく" },
+      { num: "④", title: "まとめてブック化", desc: "全部集まったらデザインして完成！🎊" },
+    ],
+  },
+  {
+    tag: "スケジュール感",
+    illust: "📅",
+    title: "いつごろできあがる？",
+    sub: "締め切りはまだ決めていないよ。\n無理なく、のんびりペースで進めたいな。\n（以下はあくまでイメージ例です！）",
+    extra: "timeline",
+    timeline: [
+      { num: "例①", title: "アイデア出し",     desc: "たとえば話し合いを数回してみるとか、チャットでざっくり共有するとか" },
+      { num: "例②", title: "各自で執筆・制作", desc: "たとえば気が向いたときに少しずつ書くペースでもOK！" },
+      { num: "例③", title: "まとめ・デザイン", desc: "たとえば全員分揃ってきたらレイアウト作業に入るとか" },
+      { num: "例④", title: "完成・保存",        desc: "たとえば印刷してみんなに渡したり、データで保存したり🎊" },
+    ],
+  },
+  {
+    tag: "さいごに",
+    illust: "🎉",
+    title: "一緒にやってみない？",
+    sub: "自分たちのキャラクターを、ちゃんと形に残したい。\n読み返したとき「作ってよかった！」って思えるものを\nみんなで作れたらいいな。",
+    extra: "callout",
+    calloutText: "「完璧じゃなくていい、まず形にしてみよう」\n一緒に作ろう、私たちだけの設定資料集 📖✨",
+    notice: true,
+  },
+];
+
+// ── Theme application ────────────────────────────────────────────────────────
+function applyTheme(idx) {
+  const t = themes[idx];
+  const r = document.documentElement.style;
+  r.setProperty('--slide-bg',       t.bg);
+  r.setProperty('--slide-accent',   t.a1);
+  r.setProperty('--slide-accent2',  t.a2);
+  r.setProperty('--slide-border',   t.b);
+  r.setProperty('--slide-dot',      t.a1);
+  r.setProperty('--slide-progress1',t.p1);
+  r.setProperty('--slide-progress2',t.p2);
+  document.body.style.background = t.bg;
+  // update blob colors
+  document.querySelector('.blob1').style.background = t.p1;
+  document.querySelector('.blob2').style.background = t.a1;
+  document.querySelector('.blob3').style.background = t.p2;
+}
+
+// ── Confetti burst ───────────────────────────────────────────────────────────
+function burst(btn) {
+  const rect = btn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top  + rect.height / 2;
+  const colors = ['#FFD93D','#FF9838','#FF6B6B','#A8E6CF','#C9B8E8','#A8D8EA'];
+  for (let i = 0; i < 18; i++) {
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    const angle  = (Math.random() * 360) * Math.PI / 180;
+    const dist   = 50 + Math.random() * 80;
+    el.style.cssText = `
+      left:${cx}px; top:${cy}px;
+      background:${colors[Math.floor(Math.random()*colors.length)]};
+      --cx:${Math.cos(angle)*dist}px;
+      --cy:${Math.sin(angle)*dist - 40}px;
+      --cr:${Math.random()*360}deg;
+      animation-duration:${0.55 + Math.random()*0.3}s;
+    `;
+    document.body.appendChild(el);
+    el.addEventListener('animationend', () => el.remove());
+  }
+}
+
+// ── Ripple ───────────────────────────────────────────────────────────────────
+function addRipple(btn, e) {
+  const r    = document.createElement('span');
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  r.className = 'ripple';
+  r.style.cssText = `
+    width:${size}px; height:${size}px;
+    left:${e.clientX - rect.left - size/2}px;
+    top:${e.clientY  - rect.top  - size/2}px;
+  `;
+  btn.appendChild(r);
+  r.addEventListener('animationend', () => r.remove());
+}
+
+// ── Render ───────────────────────────────────────────────────────────────────
+let current = 0;
+
+function renderSlide(idx) {
+  const s     = slides[idx];
+  const inner = document.getElementById('slideInner');
+  const notice= document.getElementById('aiNotice');
+
+  const titleLines = s.title.split('\n').join('<br>');
+  const subLines   = s.sub   ? s.sub.split('\n').join('<br>') : '';
+
+  let extraHTML = '';
+  if (s.extra === 'chips') {
+    extraHTML = `<div class="chip-row">` +
+      s.chips.map(c => `<span class="chip ${c.color}">${c.icon} ${c.text}</span>`).join('') +
+      `</div>`;
+  } else if (s.extra === 'features') {
+    extraHTML = `<div class="feature-grid">` +
+      s.features.map((f,i) =>
+        `<div class="feature-card" style="animation-delay:${0.1*i}s">
+          <div class="icon">${f.icon}</div>
+          <div class="label">${f.label}</div>
+          <div class="desc">${f.desc}</div>
+        </div>`).join('') +
+      `</div>`;
+  } else if (s.extra === 'callout') {
+    extraHTML = `<div class="callout"><p>${s.calloutText.split('\n').join('<br>')}</p></div>`;
+  } else if (s.extra === 'timeline') {
+    extraHTML = `<div class="timeline">` +
+      s.timeline.map(t =>
+        `<div class="timeline-item">
+          <div class="timeline-dot">${t.num}</div>
+          <div class="timeline-text"><strong>${t.title}</strong><span>${t.desc}</span></div>
+        </div>`).join('') +
+      `</div>`;
+  } else if (s.extra === 'roles') {
+    extraHTML = `<div class="role-grid">` +
+      s.roles.map(r =>
+        `<div class="role-card">
+          <div class="r-icon">${r.icon}</div>
+          <div class="r-name">${r.name}</div>
+          <span class="r-badge ${r.badge}">${r.badgeText}</span>
+          <div class="r-desc">${r.desc}</div>
+        </div>`).join('') +
+      `</div>`;
+  }
+
+  inner.innerHTML = `
+    <div class="slide-tag">${s.tag}</div>
+    <div class="slide-illustration">${s.illust}</div>
+    <h1 class="slide-title">${titleLines}</h1>
+    ${subLines ? `<p class="slide-sub">${subLines}</p>` : ''}
+    ${extraHTML}
+  `;
+
+  // Reset animation
+  inner.style.animation = 'none';
+  inner.offsetHeight;
+  inner.style.animation = '';
+
+  // AI notice
+  notice.style.display = s.notice ? 'flex' : 'none';
+
+  // Progress
+  document.getElementById('progressFill').style.width = `${((idx+1)/slides.length)*100}%`;
+  document.getElementById('pageLabel').textContent    = `${idx+1} / ${slides.length}`;
+
+  // Buttons
+  const btnPrev = document.getElementById('btnPrev');
+  const btnNext = document.getElementById('btnNext');
+  btnPrev.classList.toggle('btn-disabled', idx === 0);
+  btnNext.classList.toggle('btn-disabled', idx === slides.length-1);
+  btnNext.innerHTML = idx === slides.length-1 ? 'おわり ✨' : 'つぎへ →';
+
+  // Dots
+  document.getElementById('dotRow').innerHTML =
+    slides.map((_,i) => `<div class="dot ${i===idx?'active':''}"></div>`).join('');
+
+  // Theme
+  applyTheme(idx);
+}
+
+function nextSlide() {
+  if (current >= slides.length-1) return;
+  current++;
+  const btn = document.getElementById('btnNext');
+  // bounce
+  btn.classList.remove('btn-bounce');
+  void btn.offsetWidth;
+  btn.classList.add('btn-bounce');
+  btn.addEventListener('animationend', () => btn.classList.remove('btn-bounce'), { once:true });
+  // confetti
+  burst(btn);
+  renderSlide(current);
+}
+
+function prevSlide() {
+  if (current <= 0) return;
+  current--;
+  renderSlide(current);
+}
+
+// Ripple on next button
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('btnNext').addEventListener('click', function(e){ addRipple(this, e); });
+});
+
+// Keyboard
+document.addEventListener('keydown', e => {
+  if (e.key==='ArrowRight'||e.key==='ArrowDown') nextSlide();
+  if (e.key==='ArrowLeft' ||e.key==='ArrowUp')   prevSlide();
+});
+
+renderSlide(0);
+</script>
+</body>
+</html>
